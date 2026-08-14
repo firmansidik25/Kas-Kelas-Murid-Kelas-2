@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uang Kas Kelas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 pb-20">
+
+    <!-- Header / Navbar -->
+    <header class="bg-indigo-600 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="font-bold text-lg">Kas Kelas App</h1>
+                <p class="text-xs text-indigo-200" id="current-date-txt"></p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-indigo-200">Total Saldo</span>
+                <div class="font-extrabold text-xl" id="total-saldo">Rp 0</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-md mx-auto p-4 space-y-4">
+
+        <!-- RINGKASAN MASUK/KELUAR -->
+        <div class="grid grid-cols-2 gap-3">
+            <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl flex items-center space-x-3">
+                <div class="bg-emerald-500 text-white p-2 rounded-lg text-sm">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">Total Masuk</span>
+                    <span class="font-bold text-emerald-700 text-sm" id="total-masuk">Rp 0</span>
+                </div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl flex items-center space-x-3">
+                <div class="bg-rose-500 text-white p-2 rounded-lg text-sm">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-500 block">Total Keluar</span>
+                    <span class="font-bold text-rose-700 text-sm" id="total-keluar">Rp 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHARE TO WHATSAPP BUTTON -->
+        <button onclick="shareToWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl font-medium flex items-center justify-center space-x-2 shadow">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Bagikan Laporan ke WhatsApp</span>
+        </button>
+
+        <!-- NAVIGATION TABS -->
+        <div class="flex border-b border-gray-200 bg-white rounded-t-xl overflow-hidden shadow-sm">
+            <button onclick="switchTab('tab-transaksi')" id="btn-tab-transaksi" class="flex-1 py-3 text-center text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600">
+                <i class="fa-solid fa-receipt mr-1"></i> Transaksi
+            </button>
+            <button onclick="switchTab('tab-siswa')" id="btn-tab-siswa" class="flex-1 py-3 text-center text-sm font-semibold text-gray-500 border-b-2 border-transparent">
+                <i class="fa-solid fa-users mr-1"></i> Status Siswa
+            </button>
+        </div>
+
+        <!-- ==================== TAB 1: TRANSAKSI ==================== -->
+        <div id="tab-transaksi" class="space-y-4">
+            <!-- Form Input Transaksi -->
+            <div class="bg-white p-4 rounded-b-xl shadow-sm space-y-3">
+                <h2 class="font-bold text-sm text-gray-700">Tambah Transaksi Baru</h2>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="setType('masuk')" id="btn-type-masuk" class="py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white">Uang Masuk</button>
+                    <button type="button" onclick="setType('keluar')" id="btn-type-keluar" class="py-1.5 text-xs font-semibold rounded-lg bg-gray-200 text-gray-600">Uang Keluar</button>
+                </div>
+
+                <!-- Pilihan Nominal Cepat (Tombol Cepat) -->
+                <div id="quick-buttons" class="space-y-1">
+                    <span class="text-xs text-gray-400">Pilihan Nominal Cepat:</span>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="setQuickAmount(5000)" class="bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 py-1 rounded text-xs font-semibold">5.000</button>
+                        <button type="button" onclick="setQuickAmount(10000)" class="bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 py-1 rounded text-xs font-semibold">10.000</button>
+                        <button type="button" onclick="setQuickAmount(15000)" class="bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 py-1 rounded text-xs font-semibold">15.000</button>
+                        <button type="button" onclick="setQuickAmount(20000)" class="bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 py-1 rounded text-xs font-semibold">20.000</button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <input type="number" id="tx-nominal" placeholder="Nominal (Rp)" class="w-full border rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    
+                    <select id="tx-siswa" class="w-full border rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Pilih Siswa (Opsional/Sesuai Transaksi) --</option>
+                    </select>
+
+                    <input type="text" id="tx-ket" placeholder="Keterangan (Contoh: Kas Minggu 1 / Beli Spidol)" class="w-full border rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="date" id="tx-date" class="border rounded-lg p-2 text-sm">
+                        <select id="tx-bulan" class="border rounded-lg p-2 text-sm">
+                            <option value="Januari">Januari</option>
+                            <option value="Februari">Februari</option>
+                            <option value="Maret">Maret</option>
+                            <option value="April">April</option>
+                            <option value="Mei">Mei</option>
+                            <option value="Juni">Juni</option>
+                            <option value="Juli">Juli</option>
+                            <option value="Agustus">Agustus</option>
+                            <option value="September">September</option>
+                            <option value="Oktober">Oktober</option>
+                            <option value="November">November</option>
+                            <option value="Desember">Desember</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="addTransaction()" class="w-full bg-indigo-600 text-white py-2 rounded-lg font-semibold text-sm hover:bg-indigo-700">Simpan Transaksi</button>
+            </div>
+
+            <!-- Riwayat Transaksi -->
+            <div class="bg-white p-4 rounded-xl shadow-sm space-y-3">
+                <h2 class="font-bold text-sm text-gray-700">Riwayat Kas</h2>
+                <div id="tx-history-list" class="space-y-2 text-sm max-h-80 overflow-y-auto">
+                    <!-- Dynamic List Transaksi -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: STATUS SISWA ==================== -->
+        <div id="tab-siswa" class="space-y-4 hidden">
+            <!-- Form Tambah Siswa -->
+            <div class="bg-white p-4 rounded-xl shadow-sm space-y-2">
+                <h2 class="font-bold text-sm text-gray-700">Tambah Siswa Baru</h2>
+                <div class="flex space-x-2">
+                    <input type="text" id="student-name-input" placeholder="Nama Siswa..." class="flex-1 border rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="addStudent()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700">Tambah</button>
+                </div>
+            </div>
+
+            <!-- Filter Bulan Status -->
+            <div class="bg-white p-4 rounded-xl shadow-sm flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-700">Status Pembayaran Bulan:</span>
+                <select id="filter-bulan-siswa" onchange="renderStudents()" class="border rounded-lg p-1.5 text-sm font-bold text-indigo-600">
+                    <option value="Januari">Januari</option>
+                    <option value="Februari">Februari</option>
+                    <option value="Maret">Maret</option>
+                    <option value="April">April</option>
+                    <option value="Mei">Mei</option>
+                    <option value="Juni">Juni</option>
+                    <option value="Juli">Juli</option>
+                    <option value="Agustus">Agustus</option>
+                    <option value="September">September</option>
+                    <option value="Oktober">Oktober</option>
+                    <option value="November">November</option>
+                    <option value="Desember">Desember</option>
+                </select>
+            </div>
+
+            <!-- List Siswa (Sudah & Belum Bayar) -->
+            <div class="bg-white p-4 rounded-xl shadow-sm space-y-3">
+                <div class="flex justify-between items-center">
+                    <h2 class="font-bold text-sm text-gray-700">Daftar Siswa</h2>
+                    <span class="text-xs text-gray-500" id="student-count-summary"></span>
+                </div>
+                <div id="student-list" class="space-y-2 max-h-96 overflow-y-auto">
+                    <!-- Dynamic List Siswa -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal Detail Pembayaran 1 Siswa -->
+    <div id="student-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-base text-gray-800" id="modal-student-name">Detail Siswa</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div>
+                <p class="text-xs text-gray-500 mb-2">Riwayat Pembayaran Kas:</p>
+                <div id="modal-student-history" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                    <!-- Dynamic History Single Student -->
+                </div>
+            </div>
+            <div class="pt-2">
+                <button onclick="closeModal()" class="w-full bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-semibold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // State Management LocalStorage
+        let students = JSON.parse(localStorage.getItem('kas_students')) || ["Budi", "Siti", "Andi", "Dewi"];
+        let transactions = JSON.parse(localStorage.getItem('kas_transactions')) || [];
+        let currentType = 'masuk';
+
+        // Set default month & date
+        const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        const today = new Date();
+        const currentMonthName = months[today.getMonth()];
+        
+        document.getElementById('tx-date').valueToDate = today;
+        document.getElementById('tx-date').value = today.toISOString().substring(0, 10);
+        document.getElementById('tx-bulan').value = currentMonthName;
+        document.getElementById('filter-bulan-siswa').value = currentMonthName;
+        document.getElementById('current-date-txt').innerText = today.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        function saveData() {
+            localStorage.setItem('kas_students', JSON.stringify(students));
+            localStorage.setItem('kas_transactions', JSON.stringify(transactions));
+            renderAll();
+        }
+
+        function setType(type) {
+            currentType = type;
+            const btnMasuk = document.getElementById('btn-type-masuk');
+            const btnKeluar = document.getElementById('btn-type-keluar');
+            const qButtons = document.getElementById('quick-buttons');
+
+            if (type === 'masuk') {
+                btnMasuk.className = "py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white";
+                btnKeluar.className = "py-1.5 text-xs font-semibold rounded-lg bg-gray-200 text-gray-600";
+                qButtons.classList.remove('hidden');
+            } else {
+                btnMasuk.className = "py-1.5 text-xs font-semibold rounded-lg bg-gray-200 text-gray-600";
+                btnKeluar.className = "py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white";
+                qButtons.classList.add('hidden');
+            }
+        }
+
+        function setQuickAmount(amount) {
+            document.getElementById('tx-nominal').value = amount;
+        }
+
+        function switchTab(tabId) {
+            document.getElementById('tab-transaksi').classList.add('hidden');
+            document.getElementById('tab-siswa').classList.add('hidden');
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const btnTx = document.getElementById('btn-tab-transaksi');
+            const btnSiswa = document.getElementById('btn-tab-siswa');
+
+            if (tabId === 'tab-transaksi') {
+                btnTx.className = "flex-1 py-3 text-center text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600";
+                btnSiswa.className = "flex-1 py-3 text-center text-sm font-semibold text-gray-500 border-b-2 border-transparent";
+            } else {
+                btnSiswa.className = "flex-1 py-3 text-center text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600";
+                btnTx.className = "flex-1 py-3 text-center text-sm font-semibold text-gray-500 border-b-2 border-transparent";
+            }
+        }
+
+        function addStudent() {
+            const nameInput = document.getElementById('student-name-input');
+            const name = nameInput.value.trim();
+            if (name && !students.includes(name)) {
+                students.push(name);
+                nameInput.value = '';
+                saveData();
+            }
+        }
+
+        function deleteStudent(name) {
+            if (confirm(`Hapus ${name} dari daftar siswa?`)) {
+                students = students.filter(s => s !== name);
+                saveData();
+            }
+        }
+
+        function addTransaction() {
+            const nominal = parseInt(document.getElementById('tx-nominal').value);
+            const siswa = document.getElementById('tx-siswa').value;
+            const ket = document.getElementById('tx-ket').value.trim();
+            const date = document.getElementById('tx-date').value;
+            const bulan = document.getElementById('tx-bulan').value;
+
+            if (!nominal || nominal <= 0) {
+                alert("Masukkan nominal yang valid.");
+                return;
+            }
+
+            const tx = {
+                id: Date.now(),
+                type: currentType,
+                nominal: nominal,
+                siswa: siswa || '-',
+                ket: ket || (currentType === 'masuk' ? 'Uang Kas' : 'Pengeluaran Kas'),
+                date: date,
+                bulan: bulan
+            };
+
+            transactions.unshift(tx);
+            document.getElementById('tx-nominal').value = '';
+            document.getElementById('tx-ket').value = '';
+            saveData();
+        }
+
+        function deleteTransaction(id) {
+            if (confirm("Hapus transaksi ini?")) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+            }
+        }
+
+        function formatRupiah(num) {
+            return "Rp " + num.toLocaleString('id-ID');
+        }
+
+        function renderAll() {
+            // Render Select Options Siswa
+            const txSiswaSelect = document.getElementById('tx-siswa');
+            txSiswaSelect.innerHTML = '<option value="">-- Pilih Siswa (Opsional/Sesuai Transaksi) --</option>';
+            students.forEach(s => {
+                txSiswaSelect.innerHTML += `<option value="${s}">${s}</option>`;
+            });
+
+            // Calculate Totals
+            let totalMasuk = 0;
+            let totalKeluar = 0;
+
+            transactions.forEach(t => {
+                if (t.type === 'masuk') totalMasuk += t.nominal;
+                else totalKeluar += t.nominal;
+            });
+
+            const saldo = totalMasuk - totalKeluar;
+
+            document.getElementById('total-masuk').innerText = formatRupiah(totalMasuk);
+            document.getElementById('total-keluar').innerText = formatRupiah(totalKeluar);
+            document.getElementById('total-saldo').innerText = formatRupiah(saldo);
+
+            // Render History Transaksi
+            const txList = document.getElementById('tx-history-list');
+            txList.innerHTML = '';
+            if (transactions.length === 0) {
+                txList.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Belum ada transaksi.</p>`;
+            } else {
+                transactions.forEach(t => {
+                    const isMasuk = t.type === 'masuk';
+                    txList.innerHTML += `
+                        <div class="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                            <div class="space-y-0.5">
+                                <div class="font-semibold text-gray-800">${t.ket} ${t.siswa !== '-' ? `<span class="text-xs text-indigo-600 font-normal">(${t.siswa})</span>` : ''}</div>
+                                <div class="text-[10px] text-gray-400">${t.date} | Bulan: ${t.bulan}</div>
+                            </div>
+                            <div class="text-right flex items-center space-x-2">
+                                <span class="font-bold text-xs ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                                    ${isMasuk ? '+' : '-'} ${formatRupiah(t.nominal)}
+                                </span>
+                                <button onclick="deleteTransaction(${t.id})" class="text-gray-300 hover:text-rose-500 text-xs">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            renderStudents();
+        }
+
+        function renderStudents() {
+            const selectedMonth = document.getElementById('filter-bulan-siswa').value;
+            const studentList = document.getElementById('student-list');
+            studentList.innerHTML = '';
+
+            let paidCount = 0;
+
+            students.forEach(s => {
+                // Check if student has paid in selected month
+                const studentPayments = transactions.filter(t => t.type === 'masuk' && t.siswa === s && t.bulan === selectedMonth);
+                const hasPaid = studentPayments.length > 0;
+                const totalPaidInMonth = studentPayments.reduce((acc, curr) => acc + curr.nominal, 0);
+
+                if (hasPaid) paidCount++;
+
+                studentList.innerHTML += `
+                    <div class="flex items-center justify-between p-2.5 rounded-lg border ${hasPaid ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'}">
+                        <div class="cursor-pointer" onclick="openStudentModal('${s}')">
+                            <div class="font-semibold text-sm text-gray-800">${s}</div>
+                            <div class="text-[11px] ${hasPaid ? 'text-emerald-600' : 'text-rose-500'} font-medium">
+                                ${hasPaid ? `<i class="fa-solid fa-circle-check"></i> Sudah Bayar (${formatRupiah(totalPaidInMonth)})` : `<i class="fa-solid fa-circle-xmark"></i> Belum Bayar`}
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="openStudentModal('${s}')" class="text-xs bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md font-medium hover:bg-indigo-100">
+                                Detail
+                            </button>
+                            <button onclick="deleteStudent('${s}')" class="text-gray-300 hover:text-rose-500 text-xs p-1">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('student-count-summary').innerText = `${paidCount}/${students.length} Sudah Bayar`;
+        }
+
+        // Modal Logic Detail Siswa
+        function openStudentModal(studentName) {
+            document.getElementById('modal-student-name').innerText = `Riwayat Kas: ${studentName}`;
+            const historyContainer = document.getElementById('modal-student-history');
+            historyContainer.innerHTML = '';
+
+            const studentTx = transactions.filter(t => t.siswa === studentName);
+
+            if (studentTx.length === 0) {
+                historyContainer.innerHTML = `<p class="text-gray-400 text-center py-2">Belum ada riwayat pembayaran.</p>`;
+            } else {
+                studentTx.forEach(t => {
+                    historyContainer.innerHTML += `
+                        <div class="p-2 bg-gray-50 rounded border flex justify-between items-center">
+                            <div>
+                                <div class="font-medium text-gray-700">${t.ket} (${t.bulan})</div>
+                                <div class="text-[10px] text-gray-400">${t.date}</div>
+                            </div>
+                            <span class="font-bold text-emerald-600">+${formatRupiah(t.nominal)}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('student-modal').classList.add('hidden');
+        }
+
+        // WhatsApp Share Generator
+        function shareToWhatsApp() {
+            const selectedMonth = document.getElementById('filter-bulan-siswa').value;
+
+            let totalMasuk = 0;
+            let totalKeluar = 0;
+            transactions.forEach(t => {
+                if (t.type === 'masuk') totalMasuk += t.nominal;
+                else totalKeluar += t.nominal;
+            });
+            const saldo = totalMasuk - totalKeluar;
+
+            let sudahBayar = [];
+            let belumBayar = [];
+
+            students.forEach(s => {
+                const hasPaid = transactions.some(t => t.type === 'masuk' && t.siswa === s && t.bulan === selectedMonth);
+                if (hasPaid) sudahBayar.push(s);
+                else belumBayar.push(s);
+            });
+
+            // Format Riwayat Terakhir (Max 3)
+            let lastTxText = "";
+            const recentTx = transactions.slice(0, 3);
+            if (recentTx.length === 0) {
+                lastTxText = "Belum ada transaksi.\n";
+            } else {
+                recentTx.forEach(t => {
+                    const symbol = t.type === 'masuk' ? '(+)' : '(-)';
+                    lastTxText += `• ${t.date} | ${t.ket}: ${symbol} ${formatRupiah(t.nominal)}\n`;
+                });
+            }
+
+            // Construct WA Message Text
+            let msg = `📢 *LAPORAN UANG KAS KELAS*\n`;
+            msg += `📅 Bulan: *${selectedMonth}*\n`;
+            msg += `------------------------------------\n`;
+            msg += `💰 *TOTAL SALDO: ${formatRupiah(saldo)}*\n`;
+            msg += `📥 Total Masuk: ${formatRupiah(totalMasuk)}\n`;
+            msg += `📤 Total Keluar: ${formatRupiah(totalKeluar)}\n`;
+            msg += `------------------------------------\n\n`;
+
+            msg += `📋 *STATUS PEMBAYARAN (${selectedMonth}):*\n`;
+            msg += `✅ *Sudah Bayar (${sudahBayar.length}):*\n`;
+            msg += sudahBayar.length > 0 ? sudahBayar.map(name => `   • ${name}`).join('\n') + '\n' : '   (Belum ada)\n';
+
+            msg += `\n❌ *Belum Bayar (${belumBayar.length}):*\n`;
+            msg += belumBayar.length > 0 ? belumBayar.map(name => `   • ${name}`).join('\n') + '\n' : '   (Semua sudah bayar)\n';
+
+            msg += `\n🕒 *3 TRANSAKSI TERAKHIR:*\n`;
+            msg += lastTxText;
+
+            msg += `\n_Diperbarui secara otomatis via Aplikasi Kas Kelas._`;
+
+            // Open WhatsApp Link
+            const encodedMsg = encodeURIComponent(msg);
+            window.open(`https://wa.me/?text=${encodedMsg}`, '_blank');
+        }
+
+        // Initialize App
+        renderAll();
+    </script>
+</body>
+</html>
